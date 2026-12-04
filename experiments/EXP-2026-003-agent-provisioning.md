@@ -1,0 +1,25 @@
+# EXP-2026-003 — Подготовка агентского доступа и инструментов
+
+- Статус: завершён.
+- ID этапа: M2 (подготовка), M0-001 (инструменты и SSD).
+- Дата и версии: 2026-12-04; Debian 12.15, Linux 6.1.0-57-686 i686; sudo 1.9.13p3, smartctl 7.3, hdparm 9.65, lm-sensors 3.6.0.
+- Гипотеза: отдельный пользователь `codex` с ключом и `sudo NOPASSWD`, а также `smartmontools`/`hdparm`/`lm-sensors` позволят агенту работать без root-пароля и контролировать состояние SSD и температур.
+- Область работы и разрешение владельца: владелец разрешил пункты 3–4 — установить `sudo`, создать `codex`, установить инструменты и проверить SMART. Пункты 1–2 (отключение парольного SSH/root-входа и включение firewall) не трогались.
+- Предусловия и исходное состояние: SSH-доступ по ключу под root работает; Debian 12 установлен; `sudo`, `smartmontools`, `hdparm`, `lm-sensors` отсутствовали; `codex` отсутствовал.
+- Риски и условия остановки: ошибка `apt`, потеря SSH-связи, некорректный `sudoers`, неожиданные ошибки SMART/ATA. Остановка при любом из этих признаков.
+- Ограничения времени и стоимости: один сеанс; загружено около 2.8 МБ пакетов; внешних расходов нет.
+- Критерии успеха: `codex` входит по ключу и получает root через `sudo -n`; `smartctl` показывает здоровье SSD; `hdparm` подтверждает режим; `sensors` показывает температуры.
+- Воспроизводимая процедура: `apt-get update`; `apt-get install -y --no-install-recommends sudo smartmontools hdparm lm-sensors`; `adduser --disabled-password --gecos "Project 2373 agent" --shell /bin/bash codex`; ключ в `/home/codex/.ssh/authorized_keys`; `codex ALL=(ALL:ALL) NOPASSWD: ALL` в `/etc/sudoers.d/codex`; `visudo -cf`; проверки `ssh codex@...`, `sudo -n id`, `smartctl -H/-A`, `hdparm -I/-tT`, `sensors`.
+- Восстановление и откат: удалить `/etc/sudoers.d/codex`; `deluser --remove-home codex`; при необходимости `apt-get remove --purge sudo smartmontools hdparm lm-sensors libsensors5 libsensors-config`; `systemctl disable --now smartmontools.service`. Запись в диск и прошивку не выполнялась.
+- Наблюдаемые результаты (не предположения):
+  - Установлены `sudo` 1.9.13p3, `smartctl` 7.3, `hdparm` 9.65, `lm-sensors` 3.6.0; `apt upgrade` не выполнялся.
+  - `codex` создан (uid 1001, группы `codex`, `users`); вход по ключу работает; `sudo -n id` возвращает `uid=0(root)`.
+  - `sudoers.d` включён через `@includedir /etc/sudoers.d`; `visudo -cf` — parsed OK.
+  - SMART: `PASSED`; SMART support available/enabled; остаток ресурса 98%; 22189 ч; 99 циклов; 38 unsafe shutdowns; 0 reallocated/CRC; 33 °C; short self-test завершён без ошибок.
+  - `hdparm`: активен UDMA2; buffered read ~30.8 МБ/с; cached read ~435.7 МБ/с.
+  - `sensors`: acpitz 40 °C; thinkpad 22–43 °C; fan 0 RPM в idle; BAT0 12.41 В.
+  - `smartmontools.service` enabled/active; `lm-sensors.service` enabled, inactive (oneshot).
+- Выполненные / невыполненные тесты: выполнены установка, проверка ключа/`sudo`, SMART health/attributes/short self-test log, `hdparm -I/-tT`, `sensors`; не выполнены long SMART self-test, стресс-тесты, проверка восстановления, SSH-hardening и firewall.
+- Ссылки на обезличенные доказательства: [инвентаризация](../hardware/INVENTORY.md), [текущее состояние](../docs/STATE.md), [Linux-инвентаризация](EXP-2026-002-linux-inventory.md).
+- Ограничения и следующий шаг: снять образ SSD и проверить восстановление; затем отключить парольный SSH/root-вход и включить `nftables`; решить, оставлять ли `smartd` постоянным сервисом; проверить FRU/EC/flash и адаптер M.2–IDE.
+- Проверка перед публикацией: IP, MAC, серийные номера SSD/батареи, UUID и SMART serial исключены; в записи только модели, версии и обезличенные параметры.
