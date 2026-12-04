@@ -605,10 +605,7 @@ class View:
         x3 = self.bar(y + 1, x2, 12, mem["used_pct"], "use", end)
         self.segs(
             y + 1, x3,
-            [
-                (f" {mem['used_pct']:3.0f}%", self.attr(7, bold=True)),
-                (f"  {mem['used']:.1f}/{mem['total']:.1f} GiB  swap {mem['swap_used']:.1f}/{mem['swap_total']:.1f}", self.attr(7)),
-            ],
+            [(f" {mem['used_pct']:3.0f}%  {mem['used']:.1f}/{mem['total']:.1f} GiB  swap {mem['swap_used']:.1f}/{mem['swap_total']:.1f}", self.attr(7))],
             end,
         )
 
@@ -643,8 +640,7 @@ class View:
         self.segs(
             y + 3, x3,
             [
-                (f" {battery['pct']:3d}%", self.attr(7, bold=True)),
-                (f"  {battery['now']:.1f}/{battery['full']:.1f} Wh  ", self.attr(7)),
+                (f" {battery['pct']:3d}%  {battery['now']:.1f}/{battery['full']:.1f} Wh  ", self.attr(7)),
                 (f"wear {battery['wear']:.0f}%  ", self.attr(3 if battery["wear"] > 50 else 7)),
                 ("AC" if battery["ac"] else "BAT", self.attr(2 if battery["ac"] else 4, bold=True)),
             ],
@@ -676,7 +672,7 @@ class View:
             y, x,
             [
                 ("BIOS ", self.attr(7, dim=True)),
-                (f"{static['bios_vendor']} {static['bios_version']}", self.attr(7, bold=True)),
+                (f"{static['bios_vendor']} {static['bios_version']}", self.attr(7)),
                 (f"  {static['bios_date']}  EC ", self.attr(7, dim=True)),
                 (static["ec"], self.attr(3 if static["ec"] == "unknown" else 7)),
                 (warning, self.attr(3, bold=True)),
@@ -701,10 +697,10 @@ class View:
             [
                 ("Сеть  ", self.attr(7, dim=True)),
                 ("eth ", self.attr(7, dim=True)),
-                (net["eth"], self.attr(2, bold=True) if net["eth"] == "up" else self.attr(4)),
+                (net["eth"], self.attr(2 if net["eth"] == "up" else 4)),
                 (f" {net['speed']}Mb/s", self.attr(7)),
                 ("  |  wlan ", self.attr(7, dim=True)),
-                (net["wlan"], self.attr(2, bold=True) if net["wlan"] == "up" else self.attr(7, dim=True)),
+                (net["wlan"], self.attr(2 if net["wlan"] == "up" else 7, dim=net["wlan"] != "up")),
                 ("  |  SSH ", self.attr(7, dim=True)),
                 (str(sysinfo["ssh"]), self.attr(7)),
             ],
@@ -759,14 +755,14 @@ class View:
                 row, x,
                 [
                     (f"{task.get('id', '--'):<2} ", self.attr(5, bold=True)),
-                    (f"{shorten(task.get('name', '?'), 20):<20}", self.attr(colour, bold=status == "active", dim=dim)),
+                    (f"{shorten(task.get('name', '?'), 20):<20}", self.attr(colour, dim=dim)),
                     (" ", self.attr(7)),
                 ],
                 end,
             )
             x2 = x + 24
             x3 = self.bar(row, x2, 12, progress, "progress", end)
-            self.segs(row, x3, [(f" {progress:3d}%", self.attr(colour, bold=status == "active", dim=dim))], end)
+            self.segs(row, x3, [(f" {progress:3d}%", self.attr(colour, dim=dim))], end)
             if notes and task.get("note"):
                 self.segs(row, x3 + 5, [(f"  {task['note']}", self.attr(7, dim=True))], end)
 
@@ -793,7 +789,7 @@ class View:
             self.segs(y, x, [("SMART  ", self.attr(7, dim=True)), (shorten(smart["error"], 48), self.attr(4))], left_end)
         else:
             self.segs(y, x, [("SMART  ", self.attr(7, dim=True)), (smart.get("model", "?"), self.attr(7)), ("  FW ", self.attr(7, dim=True)), (smart.get("fw", "?"), self.attr(7))], left_end)
-            self.segs(y + 1, x, [("life ", self.attr(7, dim=True)), (f"{smart.get('life', '?')}%", self.attr(2 if smart.get("life", 0) >= 80 else 3, bold=True)), ("  temp ", self.attr(7, dim=True)), (f"{smart.get('temp', '?')}C", self.attr(7)), ("  ", self.attr(7)), ("PASSED" if smart.get("passed") else "FAILED", self.attr(2 if smart.get("passed") else 4, bold=True))], left_end)
+            self.segs(y + 1, x, [("life ", self.attr(7, dim=True)), (f"{smart.get('life', '?')}%", self.attr(2 if smart.get("life", 0) >= 80 else 3)), ("  temp ", self.attr(7, dim=True)), (f"{smart.get('temp', '?')}C", self.attr(7)), ("  ", self.attr(7)), ("PASSED" if smart.get("passed") else "FAILED", self.attr(2 if smart.get("passed") else 4, bold=True))], left_end)
             self.segs(y + 2, x, [("hours ", self.attr(7, dim=True)), (str(smart.get("hours", "?")), self.attr(7)), ("  cycles ", self.attr(7, dim=True)), (str(smart.get("cycles", "?")), self.attr(7))], left_end)
             self.segs(y + 3, x, [("realloc ", self.attr(7, dim=True)), (str(smart.get("realloc", "?")), self.attr(7)), ("  CRC ", self.attr(7, dim=True)), (str(smart.get("crc", "?")), self.attr(7)), ("  unsafe ", self.attr(7, dim=True)), (str(smart.get("unsafe", "?")), self.attr(7))], left_end)
             self.segs(y + 4, x, [("writes ", self.attr(7, dim=True)), (f"{smart.get('writes', '?')} GiB", self.attr(7)), ("  reads ", self.attr(7, dim=True)), (f"{smart.get('reads', '?')} GiB", self.attr(7))], left_end)
@@ -823,7 +819,7 @@ class View:
             self.segs(y, x3, [ (f" {dd['percent']:5.1f}%  {dd['rate'] / 1048576:5.1f} MiB/s", self.attr(5, bold=True))], end)
         else:
             current = data["tasks"].get("current", "—") if isinstance(data["tasks"], dict) else "—"
-            self.segs(y, x, [(" " + current, self.attr(6, bold=True))], end)
+            self.segs(y, x, [(" " + current, self.attr(6))], end)
 
     def footer(self, y, x, end):
         separator = " · " if self.uni else "  |  "
