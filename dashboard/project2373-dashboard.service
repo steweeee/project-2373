@@ -7,7 +7,7 @@ Conflicts=getty@tty1.service
 Type=simple
 Environment=TERM=linux
 Environment=LANG=C.UTF-8
-ExecStart=/bin/sh -c "setfont -C /dev/tty1 CyrAsia-Terminus16 2>/dev/null || true; exec /usr/bin/python3 /opt/project2373/dashboard/dashboard.py --service --interval 2"
+ExecStart=/opt/project2373/dashboard/start.sh
 StandardInput=tty
 StandardOutput=tty
 StandardError=journal
