@@ -21,3 +21,7 @@ backups/
 *.log
 __pycache__/
 .venv/
+
+# Исходные диагностические отчёты (хранить вне Git)
+T41_report.txt
+[Aa][Ii][Dd][Aa]64*.txt
