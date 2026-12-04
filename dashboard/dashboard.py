@@ -34,6 +34,19 @@ DISK = "/dev/sda"
 ETH = "enp2s1"
 WLAN = "wlp2s2"
 DEFAULT_TASKS = Path(__file__).resolve().with_name("tasks.json")
+FONT_CONF = Path("/etc/default/project2373-dashboard")
+FONT_CYCLE = [
+    "CyrAsia-Terminus16",
+    "CyrAsia-Fixed16",
+    "CyrSlav-VGA16",
+    "CyrAsia-TerminusBold16",
+    "CyrAsia-Fixed18",
+    "CyrAsia-Terminus20x10",
+    "CyrAsia-Terminus24x12",
+    "CyrAsia-Terminus28x14",
+    "FullCyrAsia-Terminus16",
+    "CyrSlav-Terminus16",
+]
 
 
 # --------------------------------------------------------------------------
@@ -110,6 +123,39 @@ def detect_unicode(force_ascii, force_unicode):
 
 def _sigterm(_signum, _frame):
     raise KeyboardInterrupt
+
+
+def read_font():
+    try:
+        for line in FONT_CONF.read_text(encoding="utf-8").splitlines():
+            if line.startswith("DASHBOARD_FONT="):
+                return line.split("=", 1)[1].strip().strip("\"'")
+    except OSError:
+        pass
+    return FONT_CYCLE[0]
+
+
+def write_font(font):
+    try:
+        FONT_CONF.parent.mkdir(parents=True, exist_ok=True)
+        temporary = FONT_CONF.with_suffix(".tmp")
+        temporary.write_text(f"DASHBOARD_FONT={font}\n", encoding="utf-8")
+        os.replace(temporary, FONT_CONF)
+        return True
+    except OSError:
+        return False
+
+
+def set_console_font(font):
+    setfont = shutil.which("setfont") or "/usr/bin/setfont"
+    try:
+        result = subprocess.run(
+            [setfont, "-C", "/dev/tty1", font],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5.0,
+        )
+        return result.returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
 
 
 # --------------------------------------------------------------------------
@@ -469,6 +515,8 @@ class View:
         self.color = color
         self.service = service
         self.interval = interval
+        self.notice_text = ""
+        self.notice_until = 0.0
         self.h, self.w = screen.getmaxyx()
         if color:
             try:
@@ -822,12 +870,19 @@ class View:
             self.segs(y, x, [(" " + current, self.attr(6))], end)
 
     def footer(self, y, x, end):
+        if self.notice_text and time.time() < self.notice_until:
+            self.segs(y, x, [(self.notice_text, self.attr(5, bold=True))], end)
+            return
         separator = " · " if self.uni else "  |  "
         if self.service:
-            text = f"обновление {self.interval:g} с{separator}tty1{separator}q отключён"
+            text = f"f — шрифт{separator}обновление {self.interval:g} с{separator}q отключён"
         else:
-            text = f"q — выход{separator}r — обновить{separator}прогресс — оценка"
+            text = f"q — выход{separator}r — обновить{separator}f — шрифт"
         self.segs(y, x, [(text, self.attr(7, dim=True))], end)
+
+    def set_notice(self, text, seconds=3.0):
+        self.notice_text = text
+        self.notice_until = time.time() + seconds
 
     # ---- компоновки ----
     def render(self, data):
@@ -992,6 +1047,35 @@ def main():
                 last_sample = time.monotonic()
                 view.render(data.snapshot)
                 last_render = last_sample
+            if key in (ord("f"), ord("F")):
+                current = read_font()
+                delta = 1 if key == ord("f") else -1
+                if current in FONT_CYCLE:
+                    index = FONT_CYCLE.index(current)
+                else:
+                    index = -1 if delta > 0 else 0
+                next_font = FONT_CYCLE[(index + delta) % len(FONT_CYCLE)]
+                if set_console_font(next_font):
+                    saved = False
+                    frozen = bool(data.snapshot.get("dd", {}).get("active"))
+                    if not frozen:
+                        saved = write_font(next_font)
+                    try:
+                        size = os.get_terminal_size(0)
+                        curses.resizeterm(size.lines, size.columns)
+                    except (OSError, AttributeError, curses.error):
+                        pass
+                    screen.clear()
+                    note = f"Шрифт: {next_font}"
+                    if frozen:
+                        note += " (без сохранения)"
+                    elif not saved:
+                        note += " (не сохранён)"
+                    view.set_notice(note)
+                else:
+                    view.set_notice(f"Шрифт недоступен: {next_font}")
+                view.render(data.snapshot)
+                last_render = time.monotonic()
             if key == curses.KEY_RESIZE:
                 view.render(data.snapshot)
                 last_render = time.monotonic()
