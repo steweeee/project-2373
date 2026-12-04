@@ -34,19 +34,6 @@ DISK = "/dev/sda"
 ETH = "enp2s1"
 WLAN = "wlp2s2"
 DEFAULT_TASKS = Path(__file__).resolve().with_name("tasks.json")
-FONT_CONF = Path("/etc/default/project2373-dashboard")
-FONT_CYCLE = [
-    "CyrAsia-Terminus16",
-    "CyrAsia-Fixed16",
-    "CyrSlav-VGA16",
-    "CyrAsia-TerminusBold16",
-    "CyrAsia-Fixed18",
-    "CyrAsia-Terminus20x10",
-    "CyrAsia-Terminus24x12",
-    "CyrAsia-Terminus28x14",
-    "FullCyrAsia-Terminus16",
-    "CyrSlav-Terminus16",
-]
 
 
 # --------------------------------------------------------------------------
@@ -123,39 +110,6 @@ def detect_unicode(force_ascii, force_unicode):
 
 def _sigterm(_signum, _frame):
     raise KeyboardInterrupt
-
-
-def read_font():
-    try:
-        for line in FONT_CONF.read_text(encoding="utf-8").splitlines():
-            if line.startswith("DASHBOARD_FONT="):
-                return line.split("=", 1)[1].strip().strip("\"'")
-    except OSError:
-        pass
-    return FONT_CYCLE[0]
-
-
-def write_font(font):
-    try:
-        FONT_CONF.parent.mkdir(parents=True, exist_ok=True)
-        temporary = FONT_CONF.with_suffix(".tmp")
-        temporary.write_text(f"DASHBOARD_FONT={font}\n", encoding="utf-8")
-        os.replace(temporary, FONT_CONF)
-        return True
-    except OSError:
-        return False
-
-
-def set_console_font(font):
-    setfont = shutil.which("setfont") or "/usr/bin/setfont"
-    try:
-        result = subprocess.run(
-            [setfont, "-C", "/dev/tty1", font],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5.0,
-        )
-        return result.returncode == 0
-    except (OSError, subprocess.TimeoutExpired):
-        return False
 
 
 # --------------------------------------------------------------------------
@@ -515,8 +469,6 @@ class View:
         self.color = color
         self.service = service
         self.interval = interval
-        self.notice_text = ""
-        self.notice_until = 0.0
         self.h, self.w = screen.getmaxyx()
         if color:
             try:
@@ -653,7 +605,10 @@ class View:
         x3 = self.bar(y + 1, x2, 12, mem["used_pct"], "use", end)
         self.segs(
             y + 1, x3,
-            [(f" {mem['used_pct']:3.0f}%  {mem['used']:.1f}/{mem['total']:.1f} GiB  swap {mem['swap_used']:.1f}/{mem['swap_total']:.1f}", self.attr(7))],
+            [
+                (f" {mem['used_pct']:3.0f}%", self.attr(7, bold=True)),
+                (f"  {mem['used']:.1f}/{mem['total']:.1f} GiB  swap {mem['swap_used']:.1f}/{mem['swap_total']:.1f}", self.attr(7)),
+            ],
             end,
         )
 
@@ -688,7 +643,8 @@ class View:
         self.segs(
             y + 3, x3,
             [
-                (f" {battery['pct']:3d}%  {battery['now']:.1f}/{battery['full']:.1f} Wh  ", self.attr(7)),
+                (f" {battery['pct']:3d}%", self.attr(7, bold=True)),
+                (f"  {battery['now']:.1f}/{battery['full']:.1f} Wh  ", self.attr(7)),
                 (f"wear {battery['wear']:.0f}%  ", self.attr(3 if battery["wear"] > 50 else 7)),
                 ("AC" if battery["ac"] else "BAT", self.attr(2 if battery["ac"] else 4, bold=True)),
             ],
@@ -720,7 +676,7 @@ class View:
             y, x,
             [
                 ("BIOS ", self.attr(7, dim=True)),
-                (f"{static['bios_vendor']} {static['bios_version']}", self.attr(7)),
+                (f"{static['bios_vendor']} {static['bios_version']}", self.attr(7, bold=True)),
                 (f"  {static['bios_date']}  EC ", self.attr(7, dim=True)),
                 (static["ec"], self.attr(3 if static["ec"] == "unknown" else 7)),
                 (warning, self.attr(3, bold=True)),
@@ -745,10 +701,10 @@ class View:
             [
                 ("Сеть  ", self.attr(7, dim=True)),
                 ("eth ", self.attr(7, dim=True)),
-                (net["eth"], self.attr(2 if net["eth"] == "up" else 4)),
+                (net["eth"], self.attr(2, bold=True) if net["eth"] == "up" else self.attr(4)),
                 (f" {net['speed']}Mb/s", self.attr(7)),
                 ("  |  wlan ", self.attr(7, dim=True)),
-                (net["wlan"], self.attr(2 if net["wlan"] == "up" else 7, dim=net["wlan"] != "up")),
+                (net["wlan"], self.attr(2, bold=True) if net["wlan"] == "up" else self.attr(7, dim=True)),
                 ("  |  SSH ", self.attr(7, dim=True)),
                 (str(sysinfo["ssh"]), self.attr(7)),
             ],
@@ -803,14 +759,14 @@ class View:
                 row, x,
                 [
                     (f"{task.get('id', '--'):<2} ", self.attr(5, bold=True)),
-                    (f"{shorten(task.get('name', '?'), 20):<20}", self.attr(colour, dim=dim)),
+                    (f"{shorten(task.get('name', '?'), 20):<20}", self.attr(colour, bold=status == "active", dim=dim)),
                     (" ", self.attr(7)),
                 ],
                 end,
             )
             x2 = x + 24
             x3 = self.bar(row, x2, 12, progress, "progress", end)
-            self.segs(row, x3, [(f" {progress:3d}%", self.attr(colour, dim=dim))], end)
+            self.segs(row, x3, [(f" {progress:3d}%", self.attr(colour, bold=status == "active", dim=dim))], end)
             if notes and task.get("note"):
                 self.segs(row, x3 + 5, [(f"  {task['note']}", self.attr(7, dim=True))], end)
 
@@ -837,7 +793,7 @@ class View:
             self.segs(y, x, [("SMART  ", self.attr(7, dim=True)), (shorten(smart["error"], 48), self.attr(4))], left_end)
         else:
             self.segs(y, x, [("SMART  ", self.attr(7, dim=True)), (smart.get("model", "?"), self.attr(7)), ("  FW ", self.attr(7, dim=True)), (smart.get("fw", "?"), self.attr(7))], left_end)
-            self.segs(y + 1, x, [("life ", self.attr(7, dim=True)), (f"{smart.get('life', '?')}%", self.attr(2 if smart.get("life", 0) >= 80 else 3)), ("  temp ", self.attr(7, dim=True)), (f"{smart.get('temp', '?')}C", self.attr(7)), ("  ", self.attr(7)), ("PASSED" if smart.get("passed") else "FAILED", self.attr(2 if smart.get("passed") else 4, bold=True))], left_end)
+            self.segs(y + 1, x, [("life ", self.attr(7, dim=True)), (f"{smart.get('life', '?')}%", self.attr(2 if smart.get("life", 0) >= 80 else 3, bold=True)), ("  temp ", self.attr(7, dim=True)), (f"{smart.get('temp', '?')}C", self.attr(7)), ("  ", self.attr(7)), ("PASSED" if smart.get("passed") else "FAILED", self.attr(2 if smart.get("passed") else 4, bold=True))], left_end)
             self.segs(y + 2, x, [("hours ", self.attr(7, dim=True)), (str(smart.get("hours", "?")), self.attr(7)), ("  cycles ", self.attr(7, dim=True)), (str(smart.get("cycles", "?")), self.attr(7))], left_end)
             self.segs(y + 3, x, [("realloc ", self.attr(7, dim=True)), (str(smart.get("realloc", "?")), self.attr(7)), ("  CRC ", self.attr(7, dim=True)), (str(smart.get("crc", "?")), self.attr(7)), ("  unsafe ", self.attr(7, dim=True)), (str(smart.get("unsafe", "?")), self.attr(7))], left_end)
             self.segs(y + 4, x, [("writes ", self.attr(7, dim=True)), (f"{smart.get('writes', '?')} GiB", self.attr(7)), ("  reads ", self.attr(7, dim=True)), (f"{smart.get('reads', '?')} GiB", self.attr(7))], left_end)
@@ -867,22 +823,15 @@ class View:
             self.segs(y, x3, [ (f" {dd['percent']:5.1f}%  {dd['rate'] / 1048576:5.1f} MiB/s", self.attr(5, bold=True))], end)
         else:
             current = data["tasks"].get("current", "—") if isinstance(data["tasks"], dict) else "—"
-            self.segs(y, x, [(" " + current, self.attr(6))], end)
+            self.segs(y, x, [(" " + current, self.attr(6, bold=True))], end)
 
     def footer(self, y, x, end):
-        if self.notice_text and time.time() < self.notice_until:
-            self.segs(y, x, [(self.notice_text, self.attr(5, bold=True))], end)
-            return
         separator = " · " if self.uni else "  |  "
         if self.service:
-            text = f"f — шрифт{separator}обновление {self.interval:g} с{separator}q отключён"
+            text = f"обновление {self.interval:g} с{separator}tty1{separator}q отключён"
         else:
-            text = f"q — выход{separator}r — обновить{separator}f — шрифт"
+            text = f"q — выход{separator}r — обновить"
         self.segs(y, x, [(text, self.attr(7, dim=True))], end)
-
-    def set_notice(self, text, seconds=3.0):
-        self.notice_text = text
-        self.notice_until = time.time() + seconds
 
     # ---- компоновки ----
     def render(self, data):
@@ -1047,35 +996,6 @@ def main():
                 last_sample = time.monotonic()
                 view.render(data.snapshot)
                 last_render = last_sample
-            if key in (ord("f"), ord("F")):
-                current = read_font()
-                delta = 1 if key == ord("f") else -1
-                if current in FONT_CYCLE:
-                    index = FONT_CYCLE.index(current)
-                else:
-                    index = -1 if delta > 0 else 0
-                next_font = FONT_CYCLE[(index + delta) % len(FONT_CYCLE)]
-                if set_console_font(next_font):
-                    saved = False
-                    frozen = bool(data.snapshot.get("dd", {}).get("active"))
-                    if not frozen:
-                        saved = write_font(next_font)
-                    try:
-                        size = os.get_terminal_size(0)
-                        curses.resizeterm(size.lines, size.columns)
-                    except (OSError, AttributeError, curses.error):
-                        pass
-                    screen.clear()
-                    note = f"Шрифт: {next_font}"
-                    if frozen:
-                        note += " (без сохранения)"
-                    elif not saved:
-                        note += " (не сохранён)"
-                    view.set_notice(note)
-                else:
-                    view.set_notice(f"Шрифт недоступен: {next_font}")
-                view.render(data.snapshot)
-                last_render = time.monotonic()
             if key == curses.KEY_RESIZE:
                 view.render(data.snapshot)
                 last_render = time.monotonic()
