@@ -1,3 +1,3 @@
-# Contributing
+# Участие в проекте
 
-Read AGENTS.md and privacy/recovery rules. Use focused branches, descriptive commits and reproducible tests. Open a proposal before major architectural changes and record decisions in docs/adr/. Submit sanitized evidence only; never upload firmware dumps or private logs. Record failed tests and limitations. License pending; do not submit third-party code without owner approval and verified rights.
+Прочитай AGENTS.md и правила приватности и восстановления. Используй небольшие ветки, содержательные сообщения коммитов на русском и воспроизводимые тесты. Предлагай существенные архитектурные изменения заранее и фиксируй решения в docs/adr/. Публикуй только обезличенные доказательства; не загружай дампы прошивок и приватные журналы. Документируй неудачные тесты и ограничения. Лицензия пока не выбрана; не добавляй сторонний код без согласия владельца и проверки прав.

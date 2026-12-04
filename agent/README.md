@@ -1,3 +1,3 @@
-# Agent runtime (design only)
+# Среда выполнения агента (проектирование)
 
-The runtime will execute one bounded task at a time, record a sanitized result and stop. An external 64-bit host is the initial design. No autonomous runner is enabled yet. An owner-approved task envelope must specify scope, permitted tools, budget, deadline, human approval gates and stop criteria. Default: read-only or simulation. Keep provider credentials outside repository. Never give the agent access to the independent recovery control plane.
+Среда выполняет одну ограниченную задачу за раз, сохраняет обезличенный результат и останавливается. Начальный вариант — внешний 64-битный хост. Автономный исполнитель пока не включён. Согласованное владельцем описание задачи должно содержать область работы, разрешённые инструменты, бюджет, срок, точки согласования и условия остановки. По умолчанию — чтение или моделирование. Храни учётные данные поставщика вне репозитория. Не предоставляй агенту доступ к независимому контуру восстановления.

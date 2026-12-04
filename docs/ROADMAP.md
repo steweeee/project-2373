@@ -1,15 +1,15 @@
-# Roadmap
+# Дорожная карта
 
-| ID | Stage | Exit criteria | State |
+| ID | Этап | Критерий завершения | Статус |
 |---|---|---|---|
-| M0 | Inventory | Actual component IDs, dock type, baseline, original disk preserved | Next |
-| M1 | Minimal OS | Reproducible boot and tested restore on spare media | Planned |
-| M2 | Agent bridge | Dedicated lab connection, read-only smoke test, bounded task runner | Planned |
-| M3 | Recovery | Independent watchdog, offline verified backups, owner-tested restore | Planned |
-| M4 | Instrumentation | Calibrated telemetry and safe electrical interfaces | Planned |
-| M5 | Self-healing | Recover from simulated and approved reversible failures | Planned |
-| M6 | Firmware research | Identify flash protocol and map firmware offline; prove recovery before writes | Planned |
-| M7 | Custom OS / FPGA | Emulator-first boot or HDL tests, then approved hardware validation | Research |
-| M8 | Long-running agent | Bounded tasks, auditable memory, human stop control and cost limits | Research |
+| M0 | Инвентаризация | Фактические модели компонентов и дока, исходное состояние, оригинальный диск сохранён | Следующий |
+| M1 | Минимальная ОС | Воспроизводимая загрузка и проверенное восстановление на запасном носителе | Запланирован |
+| M2 | Связь с агентом | Выделенный лабораторный канал, проверка чтения, ограниченный исполнитель задач | Запланирован |
+| M3 | Восстановление | Независимый watchdog, проверенные офлайн-копии, проверка восстановления владельцем | Запланирован |
+| M4 | Измерения | Калиброванная телеметрия и безопасные электрические интерфейсы | Запланирован |
+| M5 | Самовосстановление | Восстановление после моделируемых и разрешённых обратимых отказов | Запланирован |
+| M6 | Исследование прошивок | Определение протокола flash, офлайн-карта прошивки; проверка восстановления до записи | Запланирован |
+| M7 | Собственная ОС / FPGA | Загрузка в эмуляторе или тесты HDL, затем разрешённая аппаратная проверка | Исследование |
+| M8 | Долгосрочный агент | Ограниченные задачи, проверяемая память, остановка владельцем и лимиты расходов | Исследование |
 
-Dependencies: M0 → M1 → M2; M3 before destructive target experiments; M4 before electrical manipulation. M6–M8 are optional research directions. No deadlines or budget assumed.
+Зависимости: M0 → M1 → M2; M3 до разрушительных экспериментов; M4 до электрических вмешательств. M6–M8 — необязательные исследовательские направления. Сроки и бюджет не заданы.

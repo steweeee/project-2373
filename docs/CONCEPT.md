@@ -1,31 +1,31 @@
-# Concept and architecture
+# Концепция и архитектура
 
-The project treats a legacy laptop as a reproducible physical research subject. The desired outcome is an AI-assisted machine that can characterize itself, develop software tailored to its hardware and recover from bounded failures. This is engineering autonomy, not a claim of consciousness.
+Проект рассматривает старый ноутбук как воспроизводимый физический объект исследования. Цель — создать систему с участием ИИ, способную изучать себя, разрабатывать ПО под своё оборудование и восстанавливаться после ограниченных отказов. Речь идёт об инженерной автономности, а не о сознании.
 
 ```mermaid
 flowchart TD
-  A[Agent runtime on supported 64-bit host] -->|dedicated SSH link| T[ThinkPad: minimal x86 OS]
-  A --> S[Simulation and sanitized research journal]
-  O[Owner] --> R[Independent recovery controller]
-  R -->|approved recovery operations| T
-  G[Offline golden backups] --> R
-  T --> D[Optional sensors and test instruments]
+  A[Агент на поддерживаемом 64-битном хосте] -->|Выделенный SSH-канал| T[ThinkPad: минимальная x86 ОС]
+  A --> S[Моделирование и обезличенный журнал]
+  O[Владелец] --> R[Независимый контроллер восстановления]
+  R -->|Разрешённое восстановление| T
+  G[Офлайн-копии эталонных образов] --> R
+  T --> D[Дополнительные датчики и приборы]
 ```
 
-## Layers
-- Target: original ThinkPad platform, provisional Debian 12 i386 or another compatible maintained minimal OS after CPU/boot verification.
-- Agent host: external VM or ARM64 SBC initially; possible removable dock/Ultrabay integration after electrical and mechanical validation. Current Codex platform requirements must be verified before installation. Do not assume native i686 support.
-- Control: dedicated isolated network, restricted agent host access, explicit lab-only authorization. SSH is a candidate, not an installed service.
-- Recovery: independent power/watchdog and compatible firmware recovery, not writable by the agent. Physical emergency stop and offline verified images.
-- Knowledge: versioned source and sanitized experiments; private raw observations stored separately.
+## Уровни
+- Целевая система: оригинальный ThinkPad, предварительно Debian 12 i386 или другая совместимая поддерживаемая минимальная ОС после проверки CPU и загрузки.
+- Хост агента: сначала внешняя VM или ARM64 SBC; возможна интеграция в съёмный модуль док-станции/Ultrabay после электрической и механической проверки. Актуальные требования Codex проверить перед установкой. Не считать поддержку i686 подтверждённой.
+- Управление: выделенная изолированная сеть, ограниченный доступ к хосту агента, явное разрешение на работу только в лаборатории. SSH — кандидат, а не установленная служба.
+- Восстановление: независимое управление питанием, watchdog и совместимое восстановление прошивки, недоступные агенту для изменения. Физическая аварийная остановка и проверенные офлайн-образы.
+- Знания: версионируемые исходники и обезличенные записи экспериментов; первичные приватные наблюдения отдельно.
 
-## Research tracks
-A. Inventory, power/thermal characterization, original disk preservation.
-B. Minimal OS and reproducible boot; custom kernel and drivers.
-C. Self-healing: simulated failures, then approved reversible target failures.
-D. Firmware archaeology: ACPI, BIOS/EC identification, offline analysis and emulation. Coreboot port or original boot firmware is a speculative long-term goal, not confirmed compatible.
-E. Independent recovery and instrumentation; optional FPGA, digital design, sensor science, artificial life simulation.
-F. Bounded research loop and multi-year journal, provider-independent tools and memory.
+## Направления исследований
+A. Инвентаризация, энергопотребление, тепловой режим, сохранение оригинального диска.
+B. Минимальная ОС и воспроизводимая загрузка; собственное ядро и драйверы.
+C. Самовосстановление: моделируемые отказы, затем разрешённые обратимые отказы целевой системы.
+D. Археология прошивок: ACPI, идентификация BIOS/EC, офлайн-анализ и эмуляция. Портирование coreboot или собственная загрузочная прошивка — долгосрочная гипотеза, совместимость не подтверждена.
+E. Независимое восстановление и измерения; опционально FPGA, цифровая схемотехника, исследования датчиков, моделирование искусственной жизни.
+F. Ограниченный цикл самостоятельных исследований и многолетний журнал, независимые от поставщика инструменты и память.
 
-## Non-goals
-Replacing the original motherboard with a modern PC, unrestricted self-modification, production network administration, or claiming the agent runs locally when inference is remote.
+## Что не входит в цели
+Замена оригинальной платы современным ПК, неограниченная самомодификация, администрирование производственной сети или утверждение, что ИИ работает локально при удалённом выводе модели.

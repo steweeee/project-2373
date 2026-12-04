@@ -1,18 +1,18 @@
-# EXP-YYYY-NNN — Title
+# EXP-YYYY-NNN — Название
 
-- Status: proposed / approved / running / completed / failed / aborted
-- Roadmap ID:
-- Date and agent/tool versions:
-- Hypothesis:
-- Scope and owner authorization (sanitized):
-- Preconditions and baseline:
-- Risks and stop conditions:
-- Time/cost limit:
-- Success criteria:
-- Procedure (reproducible):
-- Recovery and rollback:
-- Results (observed, not inferred):
-- Tests performed / not performed:
-- Evidence references (sanitized):
-- Limitations and next action:
-- Publication review:
+- Статус: предложен / одобрен / выполняется / завершён / неудачен / остановлен
+- ID этапа:
+- Дата и версии агента/инструментов:
+- Гипотеза:
+- Область работы и разрешение владельца (обезличенно):
+- Предусловия и исходное состояние:
+- Риски и условия остановки:
+- Ограничения времени и стоимости:
+- Критерии успеха:
+- Воспроизводимая процедура:
+- Восстановление и откат:
+- Наблюдаемые результаты (не предположения):
+- Выполненные / невыполненные тесты:
+- Ссылки на обезличенные доказательства:
+- Ограничения и следующий шаг:
+- Проверка перед публикацией:

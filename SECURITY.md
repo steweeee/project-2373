@@ -1,3 +1,3 @@
-# Security policy
+# Политика безопасности
 
-Do not report credentials, private device identifiers, or sensitive lab details in public issues. Contact the repository owner privately through an agreed channel (not yet specified). Stop testing at the boundary of the dedicated lab. See docs/PRIVACY.md and docs/RECOVERY.md. No production deployment is supported.
+Не публикуй учётные данные, приватные идентификаторы устройств и чувствительные сведения о лаборатории в Issues. Свяжись с владельцем по согласованному приватному каналу (пока не определён). Не выходи за границы выделенной лаборатории. См. docs/PRIVACY.md и docs/RECOVERY.md. Использование в производственной среде не поддерживается.

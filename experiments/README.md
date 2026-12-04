@@ -1,5 +1,5 @@
-# Experiment registry
+# Реестр экспериментов
 
-Use `EXP-YYYY-NNN-slug.md` copied from TEMPLATE.md. Keep raw evidence outside Git; refer only to sanitized evidence identifiers. Register failed experiments as well as successes.
+Создавай записи `EXP-YYYY-NNN-slug.md` на основе TEMPLATE.md. Первичные доказательства храни вне Git; ссылайся только на обезличенные идентификаторы. Регистрируй неудачные и успешные эксперименты.
 
-No experiments performed. First candidate: M0-001 inventory (read-only). Physical operations require authorization under AGENTS.md.
+Эксперименты пока не проведены. Первый кандидат: M0-001, инвентаризация без записи. Физические операции требуют разрешения согласно AGENTS.md.

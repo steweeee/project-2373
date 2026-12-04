@@ -1,16 +1,16 @@
-# Hardware inventory (public, sanitized)
+# Инвентаризация оборудования (публичная, обезличенная)
 
-| Item | Status |
+| Компонент | Статус |
 |---|---|
-| Laptop type | 2373-2FG, owner reported; T41 family identification provisional |
-| Condition | Very good, owner reported |
-| Dock | Present; model unknown |
-| CPU / RAM / chipset | Unknown; Pentium M / i686 and up to 2 GB are family-level hypotheses |
-| Mainboard FRU / revision | Unknown |
-| Disk / interface | Unknown; PATA expected, verify |
-| BIOS / EC versions | Unknown |
-| Flash chip / protocol / voltage | Unknown |
-| Battery / cooling | Not inspected |
-| Recovery controller / agent host | Not selected |
+| Тип ноутбука | 2373-2FG, со слов владельца; принадлежность к T41 предварительная |
+| Состояние | Очень хорошее, со слов владельца |
+| Док-станция | Есть, модель неизвестна |
+| CPU / RAM / чипсет | Неизвестны; Pentium M / i686 и до 2 ГБ — предположения по семейству |
+| FRU / ревизия платы | Неизвестны |
+| Диск / интерфейс | Неизвестны; предположительно PATA, проверить |
+| Версии BIOS / EC | Неизвестны |
+| Flash / протокол / напряжение | Неизвестны |
+| Батарея / охлаждение | Не осмотрены |
+| Контроллер восстановления / хост агента | Не выбраны |
 
-Do not record serial numbers, MACs, UUIDs or raw dumps here. Record evidence source and date when verifying each item. Candidate upgrades: RAM, compatible spare SSD/adapter, cooling service; no purchases or modifications authorized by this file.
+Не записывай серийные номера, MAC, UUID и необработанные дампы. При проверке каждого пункта указывай источник и дату. Возможные обновления: RAM, совместимый запасной SSD/адаптер, обслуживание охлаждения. Этот файл не разрешает покупки и модификации.

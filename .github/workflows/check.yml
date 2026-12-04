@@ -1,4 +1,4 @@
-name: Repository hygiene
+name: Проверка репозитория
 on: [push, pull_request]
 permissions:
   contents: read

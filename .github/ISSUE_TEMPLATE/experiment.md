@@ -1,12 +1,12 @@
 ---
-name: Experiment proposal
-about: Propose a bounded research experiment
+name: Предложение эксперимента
+about: Предложить ограниченный исследовательский эксперимент
 ---
 
-Roadmap ID:
-Hypothesis:
-Scope:
-Success criteria:
-Risks and rollback:
-Approval required:
-Public-safe evidence only (no raw dumps, logs or identifiers):
+ID этапа:
+Гипотеза:
+Область работы:
+Критерии успеха:
+Риски и откат:
+Необходимые разрешения:
+Публичные обезличенные доказательства (без исходных дампов, журналов и идентификаторов):

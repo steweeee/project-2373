@@ -1,9 +1,9 @@
-# Safety and recovery
+# Безопасность и восстановление
 
-Use an isolated lab network with no route to production or personal infrastructure. Start on spare storage, preserve the original disk offline. Inspect battery for swelling or damage; do not modify lithium battery packs or mains circuitry. Use current-limited, correctly rated supplies and validate pinouts/voltage before connecting hardware.
+Используй изолированную лабораторную сеть без маршрутов к рабочей или личной инфраструктуре. Начинай на запасном носителе, оригинальный диск храни офлайн. Проверь батарею на вздутие и повреждения; не модифицируй литиевые аккумуляторные сборки и сетевые цепи. Используй источники питания соответствующего номинала с ограничением тока; проверяй распиновку и напряжение до подключения.
 
-Before firmware writing: identify actual chip, protocol, voltage, board revision and write protections; validate programmer compatibility; obtain repeat matching reads and hashes; preserve original BIOS/EC images offline and private; establish a tested recovery path using suitable spare hardware or another reversible method. Do not assume SPI or CH341A compatibility. Avoid in-circuit backfeeding and bus contention. If restore cannot be demonstrated, do not flash the only working board.
+До записи прошивки: определи фактическую микросхему, протокол, напряжение, ревизию платы и защиту записи; проверь совместимость программатора; получи совпадающие повторные чтения и хеши; сохрани оригинальные BIOS/EC офлайн и приватно; докажи работоспособность восстановления на подходящем запасном оборудовании или другим обратимым методом. Не предполагай совместимость SPI или CH341A. Избегай обратной подачи питания и конфликтов на шине. Если восстановление не доказано, не прошивай единственную рабочую плату.
 
-Before fault injection: confirm spare media, verified backup, restore test, owner approval, expected failure and stop conditions. Never automate EC/thermal protections, charging or unsafe power modifications. A physical emergency stop must be independent of software. Controller firmware and golden backups are not agent-writable.
+Перед внесением отказа: проверь запасной носитель, резервную копию, тест восстановления, разрешение владельца, ожидаемый отказ и условия остановки. Не автоматизируй обход EC/тепловых защит, зарядки и небезопасные изменения питания. Физическая аварийная остановка независима от ПО. Прошивка контроллера восстановления и эталонные образы недоступны агенту для записи.
 
-Incident response: stop the experiment, isolate power/network when safe, preserve evidence privately, notify owner, restore known-good state, document sanitized findings. Never conceal errors or repeatedly retry unsafe operations.
+При инциденте останови эксперимент, безопасно изолируй питание и сеть, сохрани доказательства приватно, сообщи владельцу, восстанови известное рабочее состояние и задокументируй обезличенные выводы. Не скрывай ошибки и не повторяй небезопасные операции.

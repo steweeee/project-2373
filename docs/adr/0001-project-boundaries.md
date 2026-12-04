@@ -1,9 +1,9 @@
-# ADR 0001 — Preserve original target and separate control plane
+# ADR 0001 — Сохранение оригинальной платформы и разделение управления
 
-Status: proposed for owner review.
+Статус: предложено для рассмотрения владельцем.
 
-Decision: original motherboard remains research target; agent runtime uses a separate supported host; independent recovery and golden backups remain owner-controlled. Public Git excludes private raw data from inception.
+Решение: оригинальная системная плата остаётся объектом исследований; агент работает на отдельном поддерживаемом хосте; независимое восстановление и эталонные копии контролирует владелец. Публичный Git с самого начала исключает первичные приватные данные.
 
-Rationale: legacy CPU compatibility, reproducibility, ability to recover from target failure, eventual public visibility.
+Обоснование: совместимость старого CPU, воспроизводимость, восстановление после отказов, будущая публичность.
 
-Tradeoffs: more equipment and integration work; cloud inference requires a network connection; exact dock and firmware interfaces unknown. Revisit after M0 inventory.
+Компромиссы: дополнительное оборудование и интеграция; облачный вывод требует сети; точные интерфейсы дока и прошивки неизвестны. Пересмотреть после M0.

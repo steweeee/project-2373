@@ -1,14 +1,14 @@
-# Data classification and publication
+# Классификация данных и публикация
 
-Assume every commit, issue, pull request, branch, tag, release, CI log and artifact in this repository may eventually be public.
+Считай, что каждый коммит, Issue, Pull Request, ветка, тег, релиз, журнал CI и артефакт этого репозитория впоследствии может стать публичным.
 
-| Public after review | Private outside Git |
+| Публичное после проверки | Приватное вне Git |
 |---|---|
-| Generic architecture, source code, sanitized configuration examples | API keys, SSH keys, passwords, tokens, certificates with private keys |
-| Component model and public FRU information | Serial numbers, UUIDs, MACs, asset identifiers |
-| Sanitized results, aggregate metrics | Raw firmware/disk dumps, logs, memory images, photos with identifiers |
-| Public references and original diagrams | Network addresses/topology, access URLs, personal or employer information |
+| Общая архитектура, исходники, обезличенные примеры конфигураций | API-ключи, SSH-ключи, пароли, токены, сертификаты с закрытыми ключами |
+| Модели компонентов и публичные FRU | Серийные номера, UUID, MAC, инвентарные идентификаторы |
+| Обезличенные результаты, агрегированные метрики | Необработанные дампы прошивок/дисков, журналы, образы памяти, фотографии с идентификаторами |
+| Публичные ссылки и собственные схемы | Сетевые адреса и топология, ссылки доступа, сведения о личности и работодателе |
 
-Use a separate local directory such as `../project-2373-private/`, with restrictive permissions and encrypted backups. Never use a private branch of this repository as a secrecy mechanism. If private Git storage is required, use a separately controlled repository, with no automatic synchronization. Do not place secrets in prompts, issue text, commit messages, CI output, filenames or screenshots. Raw third-party firmware may contain protected material and identifiers; keep it private even if secrets are absent.
+Используй отдельный локальный каталог, например `../project-2373-private/`, с ограниченными правами и зашифрованными резервными копиями. Не используй приватную ветку этого репозитория как средство сохранения тайны. Если нужен приватный Git, используй отдельный контролируемый репозиторий без автоматической синхронизации. Не помещай секреты в промпты, Issues, сообщения коммитов, вывод CI, имена файлов или снимки экрана. Сторонние дампы могут содержать защищённые материалы и идентификаторы; храни их приватно даже при отсутствии секретов.
 
-Before every commit: inspect staged content and filenames, run a secret scanner where available, review logs and images manually. Before making the repository public: audit all refs/history, PRs/issues, releases, Actions logs/artifacts and settings; rotate any exposed credentials. Deletion in a later commit does not erase historical exposure. If a leak occurs, stop publishing, notify owner, revoke/rotate credentials and coordinate history cleanup. Do not assume scanning proves absence of private data.
+Перед каждым коммитом проверь staged diff и имена файлов, запусти сканер секретов при наличии, вручную проверь журналы и изображения. Перед открытием репозитория проверь все refs и историю, PR/Issues, релизы, журналы и артефакты Actions и настройки; замени раскрытые учётные данные. Удаление файла последующим коммитом не устраняет утечку из истории. При утечке останови публикацию, сообщи владельцу, отзови или замени секреты и согласуй очистку истории. Сканирование не доказывает отсутствия приватных данных.

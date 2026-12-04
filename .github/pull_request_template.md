@@ -1,7 +1,7 @@
-## Summary
-## Tests performed / not performed
-## Risks and rollback
-## Privacy review
-- [ ] Staged changes and evidence reviewed for private information
-- [ ] No raw firmware, credentials or identifying logs
-- [ ] State and experiment record updated where relevant
+## Описание изменений
+## Выполненные и невыполненные тесты
+## Риски и откат
+## Проверка приватности
+- [ ] Изменения и доказательства проверены на приватную информацию
+- [ ] Нет исходных дампов прошивок, учётных данных и идентифицирующих журналов
+- [ ] Состояние проекта и запись эксперимента обновлены при необходимости
