@@ -1,0 +1,74 @@
+{
+  "updated": "2026-12-04",
+  "current": "Ночью — полный образ; далее — проверка восстановления.",
+  "backup": {
+    "compact": "2026-12-04, ext4+MBR, e2fsck OK",
+    "full": "запланирован на ночь",
+    "restore": "не проверено"
+  },
+  "tasks": [
+    {
+      "id": "M0",
+      "name": "Инвентаризация",
+      "progress": 65,
+      "status": "active",
+      "note": "FRU/EC/flash, M.2–IDE, long SMART"
+    },
+    {
+      "id": "M1",
+      "name": "Минимальная ОС",
+      "progress": 60,
+      "status": "active",
+      "note": "образ снят; полный ночью; restore test"
+    },
+    {
+      "id": "M2",
+      "name": "Связь с агентом",
+      "progress": 60,
+      "status": "active",
+      "note": "SSH root/codex; изоляция, лимит SSH"
+    },
+    {
+      "id": "M3",
+      "name": "Восстановление",
+      "progress": 10,
+      "status": "planned",
+      "note": "офлайн-копии, watchdog"
+    },
+    {
+      "id": "M4",
+      "name": "Измерения",
+      "progress": 0,
+      "status": "planned",
+      "note": "телеметрия, безопасные интерфейсы"
+    },
+    {
+      "id": "M5",
+      "name": "Самовосстановление",
+      "progress": 0,
+      "status": "planned",
+      "note": "обратимые отказы"
+    },
+    {
+      "id": "M6",
+      "name": "Прошивки",
+      "progress": 0,
+      "status": "research",
+      "note": "flash, EC, офлайн-карта"
+    },
+    {
+      "id": "M7",
+      "name": "Своя ОС / FPGA",
+      "progress": 0,
+      "status": "research",
+      "note": "эмуляция, HDL"
+    },
+    {
+      "id": "M8",
+      "name": "Долгосрочный агент",
+      "progress": 0,
+      "status": "research",
+      "note": "память, лимиты, остановка"
+    }
+  ]
+}

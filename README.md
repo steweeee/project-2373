@@ -19,6 +19,7 @@
 - [ADR 0002 — домашняя лаборатория](docs/adr/0002-home-lab.md)
 - [Инвентаризация оборудования](hardware/INVENTORY.md)
 - [Протокол экспериментов](experiments/README.md)
+- [CLI-дашборд](dashboard/README.md)
 - [Приватность и публикация](docs/PRIVACY.md)
 - [Восстановление и безопасность](docs/RECOVERY.md)
 - [Участие в проекте](CONTRIBUTING.md)

@@ -1,0 +1,24 @@
+[Unit]
+Description=PROJECT 2373 CLI dashboard (tty1)
+After=systemd-user-sessions.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+Environment=TERM=linux
+Environment=LANG=C.UTF-8
+ExecStart=/bin/sh -c "setfont -C /dev/tty1 CyrAsia-Terminus16 2>/dev/null || true; exec /usr/bin/python3 /opt/project2373/dashboard/dashboard.py --service --interval 2"
+StandardInput=tty
+StandardOutput=tty
+StandardError=journal
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+Restart=always
+RestartSec=2
+TimeoutStopSec=5
+SyslogIdentifier=project2373-dashboard
+
+[Install]
+WantedBy=multi-user.target
