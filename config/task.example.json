@@ -1,0 +1,11 @@
+{
+  "task_id": "M0-001",
+  "mode": "read-only",
+  "target": "dedicated-lab-target-placeholder",
+  "allowed_tools": ["documentation", "offline-analysis"],
+  "max_runtime_seconds": 600,
+  "max_cost_usd": 0,
+  "allow_hardware_writes": false,
+  "allow_network_expansion": false,
+  "stop_on_unexpected_result": true
+}
