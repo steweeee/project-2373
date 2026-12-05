@@ -17,3 +17,5 @@
 [EXP-2026-007 — SSH-hardening и nftables](EXP-2026-007-ssh-hardening.md): завершён с ограничениями. Password SSH отключён, root только по ключу, nftables активен; новый ключевой вход проверен. Остаются ограничение SSH одним хостом, полное отключение root и restore.
 
 [EXP-2026-008 — extended SMART self-test SSD](EXP-2026-008-long-smart.md): завершён без ошибок. Extended offline self-test completed without error при 22205 ч; SMART PASSED, reallocated/CRC 0.
+
+[EXP-2026-009 — RPi-жгут и лабораторный образец T41](EXP-2026-009-lab-harness.md): предложен, ожидает фото платы, ревизии и оборудования. Паяные точки не определены; измерения/моды не выполнялись.
