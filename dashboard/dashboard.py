@@ -34,6 +34,18 @@ DISK = "/dev/sda"
 ETH = "enp2s1"
 WLAN = "wlp2s2"
 DEFAULT_TASKS = Path(__file__).resolve().with_name("tasks.json")
+FONT_CONF = Path("/etc/default/project2373-dashboard")
+FONT_CYCLE = [
+    "Lat15-Fixed16",
+    "Lat15-VGA16",
+    "Lat15-TerminusBoldVGA16",
+    "Lat15-TerminusBold16",
+    "Lat15-Fixed18",
+    "Lat15-Terminus20x10",
+    "Lat15-Terminus24x12",
+    "Lat15-Terminus28x14",
+    "Lat15-VGA28x16",
+]
 
 
 # --------------------------------------------------------------------------
@@ -87,7 +99,7 @@ def pct(part, total):
 
 def shorten(text, limit):
     text = " ".join(str(text).split())
-    return text if len(text) <= limit else text[: max(0, limit - 1)] + "…"
+    return text if len(text) <= limit else text[: max(0, limit - 3)] + "..."
 
 
 def model_pretty(model):
@@ -110,6 +122,39 @@ def detect_unicode(force_ascii, force_unicode):
 
 def _sigterm(_signum, _frame):
     raise KeyboardInterrupt
+
+
+def read_font():
+    try:
+        for line in FONT_CONF.read_text(encoding="utf-8").splitlines():
+            if line.startswith("DASHBOARD_FONT="):
+                return line.split("=", 1)[1].strip().strip("\"'")
+    except OSError:
+        pass
+    return FONT_CYCLE[0]
+
+
+def write_font(font):
+    try:
+        FONT_CONF.parent.mkdir(parents=True, exist_ok=True)
+        temporary = FONT_CONF.with_suffix(".tmp")
+        temporary.write_text(f"DASHBOARD_FONT={font}\n", encoding="utf-8")
+        os.replace(temporary, FONT_CONF)
+        return True
+    except OSError:
+        return False
+
+
+def set_console_font(font):
+    setfont = shutil.which("setfont") or "/usr/bin/setfont"
+    try:
+        result = subprocess.run(
+            [setfont, "-C", "/dev/tty1", font],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5.0,
+        )
+        return result.returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
 
 
 # --------------------------------------------------------------------------
@@ -177,7 +222,7 @@ class Data:
             "bios_vendor": dmi("bios_vendor"),
             "bios_version": bios_version,
             "bios_date": dmi("bios_date"),
-            "ec": "unknown" if "EC unknown" in dmesg else "н/д",
+            "ec": "unknown" if "EC unknown" in dmesg else "n/a",
             "fw_warning": "Outdated ThinkPad BIOS/EC firmware" in dmesg,
             "debian": debian,
             "kernel": os.uname().release,
@@ -203,8 +248,8 @@ class Data:
     # ---- задачи ----
     def _load_tasks(self):
         fallback = {
-            "updated": "—",
-            "current": "tasks.json недоступен",
+            "updated": "-",
+            "current": "tasks.json unavailable",
             "tasks": [],
             "backup": {},
         }
@@ -304,17 +349,17 @@ class Data:
         match = re.search(r"^(\d+) upgraded", out, re.MULTILINE)
         if match:
             return {"pending": int(match.group(1))}
-        return {"pending": None, "error": (err or out or "apt: нет данных")[:90]}
+        return {"pending": None, "error": (err or out or "apt: no data")[:90]}
 
     def _smart(self):
         smartctl = shutil.which("smartctl") or "/usr/sbin/smartctl"
         code, out, err = run([smartctl, "-j", "-H", "-A", "-i", DISK], timeout=8.0)
         if not out:
-            return {"error": (err or "smartctl: нет данных")[:90]}
+            return {"error": (err or "smartctl: no data")[:90]}
         try:
             payload = json.loads(out)
         except ValueError:
-            return {"error": "smartctl: неверный JSON"}
+            return {"error": "smartctl: invalid JSON"}
 
         table = {
             item["id"]: item
@@ -418,8 +463,8 @@ class Data:
         fan = read_int(thinkpad / "fan1_input", 0) if thinkpad else 0
 
         if dd["active"]:
-            smart = self.cache.get("smart", (0, {"error": "dd активен"}))[1]
-            apt = self.cache.get("apt", (0, {"pending": None, "error": "dd активен"}))[1]
+            smart = self.cache.get("smart", (0, {"error": "dd active"}))[1]
+            apt = self.cache.get("apt", (0, {"pending": None, "error": "dd active"}))[1]
         else:
             smart = self._cached("smart", 60.0, self._smart, force)
             apt = self._cached("apt", 900.0, self._apt, force)
@@ -469,6 +514,8 @@ class View:
         self.color = color
         self.service = service
         self.interval = interval
+        self.notice_text = ""
+        self.notice_until = 0.0
         self.h, self.w = screen.getmaxyx()
         if color:
             try:
@@ -617,7 +664,7 @@ class View:
             )
         else:
             passed = smart.get("passed")
-            health = "PASSED" if passed is True else "FAILED" if passed is False else "н/д"
+            health = "PASSED" if passed is True else "FAILED" if passed is False else "n/a"
             health_colour = 2 if passed is True else 4 if passed is False else 3
             life = smart.get("life", 0)
             life_colour = 2 if life >= 80 else 3 if life >= 50 else 4
@@ -683,9 +730,9 @@ class View:
         self.segs(
             y + 1, x,
             [
-                ("Плата ", self.attr(7, dim=True)),
+                ("BOARD ", self.attr(7, dim=True)),
                 (static["model_raw"], self.attr(7)),
-                ("  |  диск ", self.attr(7, dim=True)),
+                ("  |  disk ", self.attr(7, dim=True)),
                 (f"{disk['used']:.1f}/{disk['total']:.0f} GiB ({disk['pct']:.0f}%)", self.attr(7)),
             ],
             end,
@@ -695,7 +742,7 @@ class View:
         self.segs(
             y + 2, x,
             [
-                ("Сеть  ", self.attr(7, dim=True)),
+                ("NET   ", self.attr(7, dim=True)),
                 ("eth ", self.attr(7, dim=True)),
                 (net["eth"], self.attr(2 if net["eth"] == "up" else 4)),
                 (f" {net['speed']}Mb/s", self.attr(7)),
@@ -712,9 +759,9 @@ class View:
         apt_colour = 2 if apt == 0 else 3 if apt else 7
         ntp = sysinfo["ntp"]
         if ntp is True:
-            ntp_text, ntp_colour = "да", 2
+            ntp_text, ntp_colour = "yes", 2
         elif ntp is False:
-            ntp_text, ntp_colour = "нет", 4
+            ntp_text, ntp_colour = "no", 4
         else:
             ntp_text, ntp_colour = "?", 7
         self.segs(
@@ -733,7 +780,7 @@ class View:
         self.segs(
             y + 4, x,
             [
-                ("ОС  ", self.attr(7, dim=True)),
+                ("OS  ", self.attr(7, dim=True)),
                 (f"Debian {static['debian']}  {static['kernel']}  {static['arch']}", self.attr(7, dim=True)),
             ],
             end,
@@ -742,7 +789,7 @@ class View:
     def task_lines(self, data, y, x, end, max_tasks, notes=True):
         tasks = data["tasks"].get("tasks", []) if isinstance(data["tasks"], dict) else []
         if not tasks:
-            self.segs(y, x, [("tasks.json не найден или пуст", self.attr(4))], end)
+            self.segs(y, x, [("tasks.json missing or empty", self.attr(4))], end)
             return
 
         for index, task in enumerate(tasks[:max_tasks]):
@@ -769,7 +816,7 @@ class View:
         if len(tasks) > max_tasks:
             self.segs(
                 y + max_tasks, x,
-                [("… остальные этапы скрыты", self.attr(7, dim=True))],
+                [("... more stages hidden", self.attr(7, dim=True))],
                 end,
             )
 
@@ -794,48 +841,55 @@ class View:
             self.segs(y + 3, x, [("realloc ", self.attr(7, dim=True)), (str(smart.get("realloc", "?")), self.attr(7)), ("  CRC ", self.attr(7, dim=True)), (str(smart.get("crc", "?")), self.attr(7)), ("  unsafe ", self.attr(7, dim=True)), (str(smart.get("unsafe", "?")), self.attr(7))], left_end)
             self.segs(y + 4, x, [("writes ", self.attr(7, dim=True)), (f"{smart.get('writes', '?')} GiB", self.attr(7)), ("  reads ", self.attr(7, dim=True)), (f"{smart.get('reads', '?')} GiB", self.attr(7))], left_end)
 
-        self.segs(y, right_x, [("ПИТАНИЕ  ", self.attr(7, dim=True)), (f"design {battery['design']:.1f} Wh  full {battery['full']:.1f} Wh", self.attr(7))], end)
+        self.segs(y, right_x, [("POWER   ", self.attr(7, dim=True)), (f"design {battery['design']:.1f} Wh  full {battery['full']:.1f} Wh", self.attr(7))], end)
         self.segs(y + 1, right_x, [("now ", self.attr(7, dim=True)), (f"{battery['now']:.1f} Wh  {battery['pct']}%  ", self.attr(7)), (f"wear {battery['wear']:.0f}%  ", self.attr(3 if battery["wear"] > 50 else 7)), ("AC" if battery["ac"] else "BAT", self.attr(2 if battery["ac"] else 4, bold=True))], end)
         self.segs(y + 2, right_x, [("voltage ", self.attr(7, dim=True)), (f"{battery['voltage']:.2f} V", self.attr(7)), ("  power ", self.attr(7, dim=True)), (f"{battery['power']:.1f} W", self.attr(7))], end)
-        self.segs(y + 3, right_x, [("ДИСК  ", self.attr(7, dim=True)), (f"{disk['used']:.1f}/{disk['total']:.0f} GiB ({disk['pct']:.0f}%)", self.attr(7))], end)
+        self.segs(y + 3, right_x, [("DISK    ", self.attr(7, dim=True)), (f"{disk['used']:.1f}/{disk['total']:.0f} GiB ({disk['pct']:.0f}%)", self.attr(7))], end)
         self.segs(y + 4, right_x, [("RAM  ", self.attr(7, dim=True)), (f"{mem['used']:.1f}/{mem['total']:.1f} GiB  swap {mem['swap_used']:.1f}/{mem['swap_total']:.1f}", self.attr(7))], end)
 
         if backup:
-            self.segs(y + 6, x, [("БЭКАП  ", self.attr(7, dim=True)), (f"компактный: {backup.get('compact', '—')}", self.attr(7))], end)
-            self.segs(y + 7, x, [("       ", self.attr(7, dim=True)), (f"полный: {backup.get('full', '—')}  |  восстановление: {backup.get('restore', '—')}", self.attr(7, dim=True))], end)
+            self.segs(y + 6, x, [("BACKUP  ", self.attr(7, dim=True)), (f"compact: {backup.get('compact', '-')}", self.attr(7))], end)
+            self.segs(y + 7, x, [("       ", self.attr(7, dim=True)), (f"full: {backup.get('full', '-')}  |  restore: {backup.get('restore', '-')}", self.attr(7, dim=True))], end)
         else:
-            self.segs(y + 6, x, [("БЭКАП  ", self.attr(7, dim=True)), ("нет данных в tasks.json", self.attr(7, dim=True))], end)
+            self.segs(y + 6, x, [("BACKUP  ", self.attr(7, dim=True)), ("no backup data in tasks.json", self.attr(7, dim=True))], end)
 
         flags = static.get("cpu_flags", "")
         if flags:
             interesting = [flag for flag in ("mmx", "sse", "sse2", "pae", "nx", "lm", "vmx") if flag in flags.split()]
-            self.segs(y + 8, x, [("CPU флаги  ", self.attr(7, dim=True)), (" ".join(interesting) or "—", self.attr(7, dim=True))], end)
+            self.segs(y + 8, x, [("CPU flags   ", self.attr(7, dim=True)), (" ".join(interesting) or "-", self.attr(7, dim=True))], end)
 
     def current_line(self, data, y, x, end):
         dd = data["dd"]
         if dd["active"]:
-            x2 = self.segs(y, x, [("ОБРАЗ dd  ", self.attr(5, bold=True))], end)
+            x2 = self.segs(y, x, [("IMAGE dd  ", self.attr(5, bold=True))], end)
             x3 = self.bar(y, x2, 24, dd["percent"], "progress", end)
             self.segs(y, x3, [ (f" {dd['percent']:5.1f}%  {dd['rate'] / 1048576:5.1f} MiB/s", self.attr(5, bold=True))], end)
         else:
-            current = data["tasks"].get("current", "—") if isinstance(data["tasks"], dict) else "—"
+            current = data["tasks"].get("current", "-") if isinstance(data["tasks"], dict) else "-"
             self.segs(y, x, [(" " + current, self.attr(6))], end)
 
     def footer(self, y, x, end):
+        if self.notice_text and time.time() < self.notice_until:
+            self.segs(y, x, [(self.notice_text, self.attr(5, bold=True))], end)
+            return
         separator = " · " if self.uni else "  |  "
         if self.service:
-            text = f"обновление {self.interval:g} с{separator}tty1{separator}q отключён"
+            text = f"f font{separator}refresh {self.interval:g}s{separator}q disabled"
         else:
-            text = f"q — выход{separator}r — обновить"
+            text = f"q quit{separator}r refresh{separator}f font"
         self.segs(y, x, [(text, self.attr(7, dim=True))], end)
+
+    def set_notice(self, text, seconds=3.0):
+        self.notice_text = text
+        self.notice_until = time.time() + seconds
 
     # ---- компоновки ----
     def render(self, data):
         self.scr.erase()
         self.h, self.w = self.scr.getmaxyx()
         if self.h < 22 or self.w < 60:
-            self.put(0, 0, "PROJECT 2373 — терминал слишком мал", self.attr(3, bold=True))
-            self.put(1, 0, f"нужно минимум 60x22, сейчас {self.w}x{self.h}", self.attr(7, dim=True))
+            self.put(0, 0, "PROJECT 2373 - terminal too small", self.attr(3, bold=True))
+            self.put(1, 0, f"need at least 60x22, now {self.w}x{self.h}", self.attr(7, dim=True))
             self.scr.refresh()
             return
 
@@ -854,15 +908,15 @@ class View:
     def render_wide(self, data):
         top_height = 10
         half = self.w // 2
-        self.frame(2, 0, top_height, half, "ЖЕЛЕЗО")
-        self.frame(2, half, top_height, self.w - half, "СИСТЕМА / ПРОШИВКА")
+        self.frame(2, 0, top_height, half, "HARDWARE")
+        self.frame(2, half, top_height, self.w - half, "SYSTEM / FIRMWARE")
         self.hw_lines(data, 3, 2, half - 2)
         self.sys_lines(data, 3, half + 2, self.w - 2)
 
         tasks_y = 2 + top_height
         show_details = self.h >= 40
         tasks_height = 12 if show_details else max(8, self.h - tasks_y - 4)
-        self.frame(tasks_y, 0, tasks_height, self.w, "ЗАДАЧИ")
+        self.frame(tasks_y, 0, tasks_height, self.w, "TASKS")
         max_tasks = max(1, min(9, tasks_height - 2))
         self.task_lines(data, tasks_y + 1, 2, self.w - 3, max_tasks, notes=True)
 
@@ -870,27 +924,27 @@ class View:
             details_y = tasks_y + tasks_height
             details_height = self.h - details_y - 4
             if details_height >= 6:
-                self.frame(details_y, 0, details_height, self.w, "ДЕТАЛИ")
+                self.frame(details_y, 0, details_height, self.w, "DETAILS")
                 self.details(data, details_y + 1, 2, self.w - 3)
         self.current_line(data, self.h - 4, 2, self.w - 3)
         self.footer(self.h - 2, 2, self.w - 3)
 
     def render_narrow(self, data):
         y = 2
-        self.sep(y, "ЖЕЛЕЗО")
+        self.sep(y, "HARDWARE")
         y += 1
         self.hw_lines(data, y, 1, self.w - 2)
         y += 5
-        self.sep(y, "СИСТЕМА / ПРОШИВКА")
+        self.sep(y, "SYSTEM / FIRMWARE")
         y += 1
         self.sys_lines(data, y, 1, self.w - 2)
         y += 5
-        self.sep(y, "ЗАДАЧИ")
+        self.sep(y, "TASKS")
         y += 1
         max_tasks = 3 if self.h < 23 else 4
         self.task_lines(data, y, 1, self.w - 2, max_tasks, notes=False)
         y += max_tasks + 1
-        self.sep(y, "ТЕКУЩЕЕ")
+        self.sep(y, "CURRENT")
         y += 1
         self.current_line(data, y, 1, self.w - 2)
         self.footer(self.h - 2, 1, self.w - 2)
@@ -916,14 +970,14 @@ def plain_snapshot(data):
     lines.append(f"CPU  {static['cpu_short']}  cur {cpu['freq']:.0f} MHz  load {cpu['load']:.2f}")
     lines.append(f"RAM  {mem['used']:.1f}/{mem['total']:.1f} GiB ({mem['used_pct']:.0f}%)  swap {mem['swap_used']:.1f}/{mem['swap_total']:.1f} GiB")
     if "error" in smart:
-        lines.append(f"SSD  н/д: {smart['error']}")
+        lines.append(f"SSD  n/a: {smart['error']}")
     else:
         lines.append(f"SSD  {smart.get('model', '?')} {smart.get('fw', '?')}  {smart.get('life', '?')}%  {smart.get('temp', '?')}C  {'PASSED' if smart.get('passed') else 'FAILED'}  {smart.get('hours', '?')}h  realloc {smart.get('realloc', '?')}")
     lines.append(f"BATT {battery['now']:.1f}/{battery['full']:.1f} Wh  {battery['pct']}%  wear {battery['wear']:.0f}%  {'AC' if battery['ac'] else 'BAT'}  {battery['status']}")
     lines.append(f"TEMP {temp['cpu']:.0f}C  fan {temp['fan']} RPM")
     lines.append(f"BIOS {static['bios_vendor']} {static['bios_version']} {static['bios_date']}  EC {static['ec']}{'  ! BIOS/EC' if static['fw_warning'] else ''}")
     ntp = sysinfo["ntp"]
-    ntp_text = "да" if ntp is True else "нет" if ntp is False else "?"
+    ntp_text = "yes" if ntp is True else "no" if ntp is False else "?"
     lines.append(f"NET  eth {net['eth']} {net['speed']}Mb/s  wlan {net['wlan']}  SSH {sysinfo['ssh']}  failed {sysinfo['failed']}  apt {sysinfo['apt']}  NTP {ntp_text}")
     lines.append(f"DISK {disk['used']:.1f}/{disk['total']:.0f} GiB ({disk['pct']:.0f}%)  uptime {sysinfo['uptime']}")
     for task in data["tasks"].get("tasks", []):
@@ -931,20 +985,20 @@ def plain_snapshot(data):
     if dd["active"]:
         lines.append(f"CURRENT dd: {dd['percent']:.1f}%  {dd['rate'] / 1048576:.1f} MiB/s")
     else:
-        lines.append(f"CURRENT {data['tasks'].get('current', '—')}")
+        lines.append(f"CURRENT {data['tasks'].get('current', '-')}")
     return "\n".join(lines)
 
 
 def main():
     parser = argparse.ArgumentParser(description="PROJECT 2373 CLI dashboard")
-    parser.add_argument("--once", action="store_true", help="напечатать снимок и выйти")
-    parser.add_argument("--json", action="store_true", help="вывести JSON и выйти")
-    parser.add_argument("--service", action="store_true", help="режим systemd: q не завершает")
-    parser.add_argument("--ascii", action="store_true", help="только ASCII")
-    parser.add_argument("--unicode", action="store_true", help="разрешить Unicode")
-    parser.add_argument("--no-color", action="store_true", help="без цветов")
-    parser.add_argument("--interval", type=float, default=2.0, help="интервал обновления, с")
-    parser.add_argument("--tasks", type=Path, default=DEFAULT_TASKS, help="путь к tasks.json")
+    parser.add_argument("--once", action="store_true", help="print a snapshot and exit")
+    parser.add_argument("--json", action="store_true", help="print JSON and exit")
+    parser.add_argument("--service", action="store_true", help="systemd mode: q does not exit")
+    parser.add_argument("--ascii", action="store_true", help="ASCII only")
+    parser.add_argument("--unicode", action="store_true", help="allow Unicode")
+    parser.add_argument("--no-color", action="store_true", help="disable colors")
+    parser.add_argument("--interval", type=float, default=2.0, help="refresh interval, seconds")
+    parser.add_argument("--tasks", type=Path, default=DEFAULT_TASKS, help="path to tasks.json")
     args = parser.parse_args()
 
     try:
@@ -992,6 +1046,35 @@ def main():
                 last_sample = time.monotonic()
                 view.render(data.snapshot)
                 last_render = last_sample
+            if key in (ord("f"), ord("F")):
+                current = read_font()
+                delta = 1 if key == ord("f") else -1
+                if current in FONT_CYCLE:
+                    index = FONT_CYCLE.index(current)
+                else:
+                    index = -1 if delta > 0 else 0
+                next_font = FONT_CYCLE[(index + delta) % len(FONT_CYCLE)]
+                if set_console_font(next_font):
+                    saved = False
+                    frozen = bool(data.snapshot.get("dd", {}).get("active"))
+                    if not frozen:
+                        saved = write_font(next_font)
+                    try:
+                        size = os.get_terminal_size(0)
+                        curses.resizeterm(size.lines, size.columns)
+                    except (OSError, AttributeError, curses.error):
+                        pass
+                    screen.clear()
+                    note = f"Font: {next_font}"
+                    if frozen:
+                        note += " (not saved)"
+                    elif not saved:
+                        note += " (not saved)"
+                    view.set_notice(note)
+                else:
+                    view.set_notice(f"Font unavailable: {next_font}")
+                view.render(data.snapshot)
+                last_render = time.monotonic()
             if key == curses.KEY_RESIZE:
                 view.render(data.snapshot)
                 last_render = time.monotonic()

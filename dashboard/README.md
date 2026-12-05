@@ -1,6 +1,7 @@
 # CLI-дашборд PROJECT 2373
 
-Лёгкий полноэкранный дашборд для tty1 целевого ThinkPad. Показывает железо,
+Лёгкий полноэкранный дашборд для tty1 целевого ThinkPad. Интерфейс — на
+английском; данные задач в `tasks.json` тоже английские. Показывает железо,
 систему, прошивку, SMART, питание, сеть и задачи дорожной карты. Обновляется
 каждые 2 секунды; часы — каждую секунду.
 
@@ -9,14 +10,14 @@
 
 ## Что на экране
 
-- **ЖЕЛЕЗО:** CPU, частота, load average, RAM/swap, SSD (ресурс, температура,
-  SMART, часы, realloc), батарея (заряд, износ, AC), температура и вентилятор.
-- **СИСТЕМА / ПРОШИВКА:** Debian, ядро, архитектура, BIOS/EC, плата, диск,
-  Ethernet/WLAN, SSH-сессии, failed units, APT, NTP, uptime.
-- **ЗАДАЧИ:** M0–M8 с прогрессом и заметками из `tasks.json`.
-- **ТЕКУЩЕЕ:** активная операция или строка из `tasks.json`; если идёт
-  `dd if=/dev/sda`, показывается живой прогресс по `/proc/<pid>/io`.
-- **ДЕТАЛИ:** SMART-атрибуты, питание, диск, RAM, состояние бэкапов.
+- **HARDWARE:** CPU, frequency, load average, RAM/swap, SSD (life, temperature,
+  SMART, hours, realloc), battery (charge, wear, AC), temperature and fan.
+- **SYSTEM / FIRMWARE:** Debian, kernel, architecture, BIOS/EC, board, disk,
+  Ethernet/WLAN, SSH sessions, failed units, APT, NTP, uptime.
+- **TASKS:** M0–M8 with progress and notes from `tasks.json`.
+- **CURRENT:** active operation or the `current` string; during
+  `dd if=/dev/sda` it shows live progress from `/proc/<pid>/io`.
+- **DETAILS:** SMART attributes, power, disk, RAM, backup status.
 
 Консоль tty1 имеет размер 128×48; дашборд адаптируется к 80×24 и широкому
 SSH-терминалу. На Linux-консоли используется ASCII-рамка, на SSH — Unicode.
@@ -33,11 +34,11 @@ bash install.sh
 `project2373-dashboard` на tty1 и включает её в автозапуск. `getty@tty1`
 останавливается; SSH и tty2–tty6 остаются доступны.
 
-Для кириллицы `install.sh` при необходимости переключает консоль на
-`CODESET="CyrAsia"`, `FONTFACE="Fixed"`, `FONTSIZE="16"` и выполняет
+Для английского интерфейса `install.sh` при необходимости переключает консоль
+на `CODESET="Lat15"`, `FONTFACE="Fixed"`, `FONTSIZE="16"` и выполняет
 `setupcon`; исходный файл сохраняется как
-`/etc/default/console-setup.bak-2373`. Служба загружает на tty1 шрифт
-`CyrAsia-Fixed16`.
+`/etc/default/console-setup.bak-2373`. Служба загружает на tty1 выбранный
+латинский шрифт (по умолчанию `Lat15-Fixed16`).
 
 Перед установкой можно посмотреть снимок без запуска службы:
 
@@ -50,14 +51,33 @@ python3 dashboard.py --json
 
 - `q` — выход (только в интерактивном режиме; в службе `q` отключён).
 - `r` — принудительно обновить данные.
-- В режиме `--service` `q` отключён.
+- `f` — следующий шрифт, `F` — предыдущий. Выбор сохраняется в
+  `/etc/default/project2373-dashboard`; во время `dd` шрифт меняется, но не
+  сохраняется.
+- В режиме `--service` `q` отключён, `f`/`F` работают с клавиатуры tty1.
 
 ## Шрифт
 
-Используется один шрифт — `CyrAsia-Fixed16` (8×16, экран 128×48). Отдельного
-bold-PSF для `Fixed16` в Debian нет, поэтому акценты — заголовки, ключевые
-статусы и идентификаторы задач — выводятся bold-атрибутом консоли (`A_BOLD`).
-Это единственный способ получить «жирный» вариант без смены семейства шрифта.
+Доступны латинские консольные шрифты с разным характером и размером:
+
+| Шрифт | Стиль | Экран |
+|---|---|---|
+| `Lat15-Fixed16` | классический растровый | 128×48 |
+| `Lat15-VGA16` | VGA-стиль | 128×48 |
+| `Lat15-TerminusBoldVGA16` | жирный VGA | 128×48 |
+| `Lat15-TerminusBold16` | жирный Terminus | 128×48 |
+| `Lat15-Fixed18` | крупный классический | 128×42 |
+| `Lat15-Terminus20x10` | крупный | 102×38 |
+| `Lat15-Terminus24x12` | ещё крупнее | 85×32 |
+| `Lat15-Terminus28x14` | максимальный | 73×27 |
+| `Lat15-VGA28x16` | крупный VGA | 73×27 |
+
+Перебор — клавишей `f`, назад — `F`. Прямой выбор:
+
+```bash
+/opt/project2373/dashboard/set-font.sh Lat15-VGA16
+/opt/project2373/dashboard/set-font.sh --list
+```
 
 На узких экранах дашборд автоматически переходит в одноколоночный режим,
 скрывает панель деталей и сокращает список задач.

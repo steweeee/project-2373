@@ -1,74 +1,75 @@
 {
-  "updated": "2026-12-04",
-  "current": "Ночью — полный образ; далее — проверка восстановления.",
+  "updated": "2026-12-05",
+  "current": "Full image captured locally; NAS copy cancelled. Next: choose a faster copy target.",
   "backup": {
     "compact": "2026-12-04, ext4+MBR, e2fsck OK",
-    "full": "запланирован на ночь",
-    "restore": "не проверено"
+    "full": "local 21 GiB, SHA verified",
+    "restore": "not tested",
+    "nas": "not copied"
   },
   "tasks": [
     {
       "id": "M0",
-      "name": "Инвентаризация",
+      "name": "Inventory",
       "progress": 65,
       "status": "active",
-      "note": "FRU/EC/flash, M.2–IDE, long SMART"
+      "note": "FRU/EC/flash, M.2-IDE, long SMART"
     },
     {
       "id": "M1",
-      "name": "Минимальная ОС",
+      "name": "Minimal OS",
       "progress": 60,
       "status": "active",
-      "note": "образ снят; полный ночью; restore test"
+      "note": "image captured; full image local; restore test"
     },
     {
       "id": "M2",
-      "name": "Связь с агентом",
+      "name": "Agent link",
       "progress": 60,
       "status": "active",
-      "note": "SSH root/codex; изоляция, лимит SSH"
+      "note": "SSH root/codex; isolation, SSH limit"
     },
     {
       "id": "M3",
-      "name": "Восстановление",
+      "name": "Recovery",
       "progress": 10,
       "status": "planned",
-      "note": "офлайн-копии, watchdog"
+      "note": "offline copies, watchdog"
     },
     {
       "id": "M4",
-      "name": "Измерения",
+      "name": "Measurements",
       "progress": 0,
       "status": "planned",
-      "note": "телеметрия, безопасные интерфейсы"
+      "note": "telemetry, safe interfaces"
     },
     {
       "id": "M5",
-      "name": "Самовосстановление",
+      "name": "Self-recovery",
       "progress": 0,
       "status": "planned",
-      "note": "обратимые отказы"
+      "note": "reversible failures"
     },
     {
       "id": "M6",
-      "name": "Прошивки",
+      "name": "Firmware",
       "progress": 0,
       "status": "research",
-      "note": "flash, EC, офлайн-карта"
+      "note": "flash, EC, offline map"
     },
     {
       "id": "M7",
-      "name": "Своя ОС / FPGA",
+      "name": "Own OS / FPGA",
       "progress": 0,
       "status": "research",
-      "note": "эмуляция, HDL"
+      "note": "emulation, HDL"
     },
     {
       "id": "M8",
-      "name": "Долгосрочный агент",
+      "name": "Long-term agent",
       "progress": 0,
       "status": "research",
-      "note": "память, лимиты, остановка"
+      "note": "memory, limits, stop"
     }
   ]
 }
