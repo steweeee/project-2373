@@ -19,3 +19,5 @@
 [EXP-2026-008 — extended SMART self-test SSD](EXP-2026-008-long-smart.md): завершён без ошибок. Extended offline self-test completed without error при 22205 ч; SMART PASSED, reallocated/CRC 0.
 
 [EXP-2026-009 — RPi-жгут и экспериментальная платформа T41](EXP-2026-009-lab-harness.md): предложен, ожидает фото платы, ревизии и оборудования. Паяные точки не определены; измерения/моды не выполнялись.
+
+[EXP-2026-010 — фотообследование платы T41](EXP-2026-010-board-survey.md): выполняется. Опознаны CPU, 855PM, GPU/VRAM, ICH4-M, IBM 93P4052/93P4051, ADP3205, ADP3806, MAX1989, AD1981B, AT97SC3201, PC82545EM и другие узлы. U28 остаётся кандидатом в BIOS/FWH и требует подтверждения; электрические тесты не выполнялись.

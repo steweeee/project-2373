@@ -12,10 +12,10 @@
 | Чипсет | Intel 855PM A3 / ICH4-M A1 |
 | GPU | ATI Mobility Radeon 7500 M7, 32 МБ DDR, AGP 4x |
 | BIOS | IBM/Phoenix 1RET83WW (2.10), 2003-10-10; размер по DMI 1 МБ, Legacy. Linux `thinkpad_acpi` предупреждает об устаревшей BIOS/EC |
-| EC | ThinkPad EC (ISA 0x66 по AIDA64); версия неизвестна; `thinkpad_acpi`: `EC unknown`; `flashrom` 1.3.0 internal чип не обнаружил. Нужна физическая идентификация |
-| Ethernet | Intel PRO/1000 MT Mobile, PCI 8086:101e; Linux: `enp2s1` up, драйвер `e1000`; WLAN `ipw2100` down |
+| EC | ThinkPad EC (ISA 0x66 по AIDA64); версия неизвестна; `thinkpad_acpi`: `EC unknown`; `flashrom` 1.3.0 internal чип не обнаружил. По фото платы: IBM `93P4052 REV 62` (отдельная прошивка контроллера), рядом `93P4051 REV 83`; точные роли требуют схемы APOLLO-9 |
+| Ethernet | Intel PRO/1000 MT Mobile, PCI 8086:101e; Linux: `enp2s1` up, драйвер `e1000`; WLAN `ipw2100` down. На плате маркировка `PC82545EM`; требует сверки с PCI ID |
 | WLAN | Intel PRO/Wireless 2100 3B MiniPCI, PCI 8086:1043 |
-| CardBus | TI PCI4520, PCI 104c:ac46, две функции |
+| CardBus | TI PCI4520, PCI 104c:ac46, две функции. На фото платы видны TI `SN0301520` и ENE QFP; какой из них CardBus, требует подтверждения |
 | Аудио | Analog Devices AD1981B(L), AC’97 |
 | Накопители | IDE-контроллер и MATSHITA UJDA745 DVD/CD-RW (FW 1.03); на момент AIDA64 внутренний диск не обнаружен; позднее владелец подтвердил установку SSD. Linux: KINGSTON SA400M8240G, 223.6 ГиБ, прошивка SBFK66.5; ext4 219G на `/`, swap 975M. SMART: PASSED, остаток ресурса 98%, 22189 ч, 99 циклов, 38 unsafe shutdowns, 0 reallocated/CRC; short self-test без ошибок; extended/long self-test 2026-12-05 завершён без ошибок при 22205 ч. `hdparm`: активен UDMA2, buffered read ~30.8 МБ/с. Модель моста M.2–IDE и судьба исходного HDD неизвестны. Внешний USB HDD WD Elements 25A2 / WD5000BMVW, 500 ГБ, USB2, NTFS; `ntfs-3g` установлен, HDD сейчас отключён. Планируемый локальный раздел `BACKUP2373` ещё не создан. |
 | Внешний носитель | Kingston DataTraveler 3.0, около 28 ГиБ, подключён по USB 2.0; признаки Ventoy/WinPE |
@@ -25,8 +25,8 @@
 | SSH / доступ | Вход по отдельному ключу под root и `codex` работает; `codex` (uid 1001) имеет `sudo NOPASSWD`; `PasswordAuthentication no`, root — только по ключу (`prohibit-password`); полное отключение root-входа не выполнено |
 | Firewall | `nftables` активен и включён в автозапуск: input `drop`, SSH разрешён из лабораторной подсети, DHCP; `iptables`/`ufw` отсутствуют |
 | Состояние системы | 0 failed units; apt cache: 0 pending upgrades; NTP active; `smartmontools` active, `lm-sensors` enabled (oneshot, inactive) |
-| FRU / ревизия платы | DMI: board 23732FG, version `Not Available`; физическая маркировка FRU не снята. LPC — Intel ICH4-M (8086:24cc); ROM по DMI 1 МБ |
-| Flash / протокол / напряжение | Не идентифицированы; ROM 1 МБ; `flashrom` 1.3.0 internal не обнаружил чип. Нужна физическая идентификация FWH/SPI, напряжения и возможно внешний программатор |
+| FRU / ревизия платы | DMI: board 23732FG, version `Not Available`; по фото платы: PLANAR FRU 91P7370, PCB `93P4009 01`, надпись `MADE IN CHINA`; полная ревизия и шелкография не сняты. LPC — Intel ICH4-M (8086:24cc); ROM по DMI 1 МБ |
+| Flash / протокол / напряжение | Кандидат U28 (PLCC32) с маркировкой `26PF1783 / PM44YAWA10 / THA1 / 3372B29`; роль BIOS/FWH не подтверждена. `flashrom` 1.3.0 internal не обнаружил чип. Нужна схема APOLLO-9 и внешний программатор; напряжение и протокол не измерялись |
 | Контроллер восстановления / хост агента | Не выбраны |
 
 ## Выводы
@@ -47,3 +47,8 @@ Debian 12 установлен. Архитектура, версия ядра, �
 
 ## Дополнение агента, 2026-12-05
 Выполнены extended SMART self-test (completed without error при 22205 ч) и SSH-hardening: `PasswordAuthentication no`, root только по ключу, `nftables` активен, SSH разрешён из лабораторной подсети. `flashrom` 1.3.0 internal обнаружил ICH4-M, но не нашёл flash-чип; нужна физическая идентификация FWH/EC. Нагрузочные тесты и запись в прошивку не выполнялись. IP, MAC, серийные номера и UUID не публикуются.
+
+## Дополнение агента, 2026-12-05 (фото платы)
+Владелец предоставил фото платы с двух сторон и крупные планы; изображения, серийные номера и MAC не публикуются. Визуально подтверждены: PLANAR FRU 91P7370, PCB `93P4009 01`, CPU `SL6F8` (`RH80535 1400/1M`), северный мост Intel 855PM, GPU ATI Mobility Radeon 7500 `M7-CSP32`, видеопамять Samsung `K4D26323BE-GC36`, ICH4-M `FW82801DBM`, IBM `93P4052 REV 62` и `93P4051 REV 83`, тактовый генератор ICS `950810PG`, Super I/O `PC87392VJG`, PMIC `TB62501F`, VRM CPU `ADP3205`, заряд `ADP3806`, `MAX1631AEAI`, `MAX1845`, датчик `MAX1989`, Ethernet `PC82545EM` (сверка с PCI ID 8086:101e), аудио `AD1981B`, TPM `AT97SC3201`, Wi-Fi `WM3B2100`, модем/Bluetooth BMDC200, EEPROM `AT24RF08CN` (U53), трансформаторы Pulse `H0042`.
+
+U28 — квадратный PLCC32 рядом с IBM `93P4051`, под экраном с наклейками `93P4051/93P4052` у края `MADE IN CHINA 93P4009 01`. Его маркировка `26PF1783 / PM44YAWA10 / THA1 / 3372B29`; роль BIOS/FWH **не подтверждена**. Для T41 PLCC32 — допустимый корпус FWH, но нужна схема APOLLO-9 или boardview. CardBus: в lspci TI PCI4520, на плате видны TI `SN0301520` и ENE QFP; соответствие требует проверки. Электрические измерения, подача питания и запись не выполнялись. Подробности: [EXP-2026-010](../experiments/EXP-2026-010-board-survey.md).
