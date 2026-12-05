@@ -13,3 +13,7 @@
 [EXP-2026-005 — локальный раздел BACKUP2373](EXP-2026-005-backup-partition.md): предложен, ожидает офлайн-окна и rescue-носителя. Раздел ещё не создан; разрушительные операции не выполнялись.
 
 [EXP-2026-006 — горячий полный образ SSD](EXP-2026-006-hot-full-image.md): локальный образ создан и проверен (SHA-256, `gzip`, MBR); копия на NAS отменена, restore не проверялся. Образ горячий, при восстановлении нужен `e2fsck -fy`.
+
+[EXP-2026-007 — SSH-hardening и nftables](EXP-2026-007-ssh-hardening.md): завершён с ограничениями. Password SSH отключён, root только по ключу, nftables активен; новый ключевой вход проверен. Остаются ограничение SSH одним хостом, полное отключение root и restore.
+
+[EXP-2026-008 — extended SMART self-test SSD](EXP-2026-008-long-smart.md): завершён без ошибок. Extended offline self-test completed without error при 22205 ч; SMART PASSED, reallocated/CRC 0.
